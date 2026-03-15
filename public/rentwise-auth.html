@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RentWise — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@1,300;1,600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --cream:    #F5EFE0;
+  --cream2:   #EDE4CE;
+  --cream3:   #E0D5BC;
+  --terra:    #C4622D;
+  --terra-lt: #D97B48;
+  --forest:   #2D5016;
+  --ink:      #1C1A14;
+  --ink2:     #3A3527;
+  --muted:    #8A7F68;
+  --muted2:   #B5A98A;
+  --white:    #FDFAF4;
+  --error:    #B94040;
+  --success:  #3D6B20;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100%;font-family:'Outfit',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;cursor:none;}
+
+/* grain */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9990;}
+
+/* cursor */
+.cursor{position:fixed;width:10px;height:10px;background:var(--terra);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.15s ease;}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--terra);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:0.45;transition:width 0.3s,height 0.3s,opacity 0.3s;}
+
+/* ── LAYOUT ── */
+.auth-wrapper{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:100vh;
+}
+
+/* ── LEFT PANEL (image side) ── */
+.auth-visual{
+  position:relative;
+  overflow:hidden;
+  background:var(--ink);
+}
+.visual-img{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  opacity:0.55;
+  transition:opacity 0.8s ease;
+}
+.visual-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(
+    135deg,
+    rgba(28,26,20,0.6) 0%,
+    rgba(196,98,45,0.25) 60%,
+    rgba(45,80,22,0.4) 100%
+  );
+}
+
+/* decorative grid lines */
+.visual-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(245,239,224,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,239,224,0.04) 1px, transparent 1px);
+  background-size:48px 48px;
+}
+
+.visual-content{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:space-between;
+  padding:48px;
+}
+.visual-logo{
+  font-family:'Playfair Display',serif;
+  font-size:28px;font-weight:900;
+  color:var(--cream);
+  text-decoration:none;
+  display:inline-block;
+}
+.visual-logo span{color:var(--terra);}
+
+.visual-headline{
+  flex:1;
+  display:flex;flex-direction:column;
+  justify-content:center;
+}
+.visual-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--terra);font-weight:600;margin-bottom:20px;
+}
+.visual-tag-line{width:28px;height:1px;background:var(--terra);}
+.visual-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(40px,4.5vw,64px);
+  font-weight:900;line-height:1.0;
+  color:var(--white);
+  margin-bottom:20px;
+}
+.visual-title em{
+  font-style:italic;
+  font-family:'Cormorant Garamond',serif;
+  color:var(--terra);
+  font-size:1.1em;
+}
+.visual-desc{
+  font-size:14px;color:rgba(253,250,244,0.6);
+  line-height:1.8;max-width:340px;font-weight:300;
+}
+
+/* stat pills */
+.visual-stats{
+  display:flex;gap:16px;flex-wrap:wrap;
+}
+.v-stat{
+  background:rgba(245,239,224,0.08);
+  border:1px solid rgba(245,239,224,0.12);
+  backdrop-filter:blur(8px);
+  padding:12px 20px;border-radius:2px;
+  text-align:center;
+  transition:background 0.3s;
+}
+.v-stat:hover{background:rgba(196,98,45,0.15);}
+.v-stat-num{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:700;color:var(--terra);
+}
+.v-stat-label{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(245,239,224,0.5);margin-top:2px;
+}
+
+/* category pills at bottom */
+.visual-cats{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;
+}
+.v-cat{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(245,239,224,0.45);
+  border:1px solid rgba(245,239,224,0.15);
+  padding:5px 12px;border-radius:1px;
+  transition:color 0.3s,border-color 0.3s;
+}
+.v-cat:hover{color:var(--terra);border-color:var(--terra);}
+
+/* ── RIGHT PANEL (form side) ── */
+.auth-form-panel{
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:64px 72px;
+  background:var(--cream);
+  position:relative;
+  overflow:hidden;
+}
+
+/* decorative circle behind form */
+.auth-form-panel::before{
+  content:'';
+  position:absolute;
+  width:500px;height:500px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(196,98,45,0.06) 0%, transparent 70%);
+  top:-100px;right:-100px;
+  pointer-events:none;
+}
+.auth-form-panel::after{
+  content:'';
+  position:absolute;
+  width:300px;height:300px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(45,80,22,0.05) 0%, transparent 70%);
+  bottom:-80px;left:-60px;
+  pointer-events:none;
+}
+
+/* tabs */
+.auth-tabs{
+  display:flex;gap:0;
+  border-bottom:1px solid var(--cream3);
+  margin-bottom:40px;
+  position:relative;z-index:1;
+}
+.tab-btn{
+  flex:1;
+  background:none;border:none;
+  padding:14px 0;
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);
+  cursor:none;
+  position:relative;
+  transition:color 0.3s;
+}
+.tab-btn::after{
+  content:'';
+  position:absolute;bottom:-1px;left:0;right:0;
+  height:2px;background:var(--terra);
+  transform:scaleX(0);transition:transform 0.35s ease;
+}
+.tab-btn.active{color:var(--terra);}
+.tab-btn.active::after{transform:scaleX(1);}
+.tab-btn:hover{color:var(--ink2);}
+
+/* form sections */
+.auth-section{display:none;animation:fadeUp 0.4s ease;}
+.auth-section.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+.form-heading{
+  font-family:'Playfair Display',serif;
+  font-size:36px;font-weight:900;color:var(--ink);
+  line-height:1.1;margin-bottom:6px;
+  position:relative;z-index:1;
+}
+.form-heading em{font-style:italic;color:var(--terra);}
+.form-subtext{
+  font-size:14px;color:var(--muted);
+  line-height:1.6;margin-bottom:32px;
+  position:relative;z-index:1;
+}
+
+/* role selector */
+.role-selector{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:10px;margin-bottom:24px;
+  position:relative;z-index:1;
+}
+.role-btn{
+  background:var(--white);
+  border:1.5px solid var(--cream3);
+  padding:12px 8px;
+  border-radius:2px;
+  text-align:center;
+  cursor:none;
+  transition:all 0.25s ease;
+}
+.role-btn:hover{border-color:var(--muted2);}
+.role-btn.selected{
+  border-color:var(--terra);
+  background:rgba(196,98,45,0.06);
+  box-shadow:3px 3px 0 var(--terra);
+}
+.role-icon{font-size:20px;display:block;margin-bottom:4px;}
+.role-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--ink2);font-weight:600;}
+.role-btn.selected .role-label{color:var(--terra);}
+
+/* input groups */
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.input-group{
+  margin-bottom:16px;
+  position:relative;z-index:1;
+}
+.input-group label{
+  display:block;
+  font-size:11px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;
+}
+.input-wrap{position:relative;}
+.input-wrap input{
+  width:100%;
+  background:var(--white);
+  border:1.5px solid var(--cream3);
+  padding:13px 16px 13px 44px;
+  font-family:'Outfit',sans-serif;
+  font-size:14px;color:var(--ink);
+  border-radius:2px;
+  outline:none;
+  transition:border-color 0.25s,box-shadow 0.25s,background 0.25s;
+  appearance:none;
+}
+.input-wrap input:focus{
+  border-color:var(--terra);
+  background:var(--cream);
+  box-shadow:3px 3px 0 rgba(196,98,45,0.15);
+}
+.input-wrap input::placeholder{color:var(--muted2);}
+.input-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--muted2);
+  pointer-events:none;
+  transition:color 0.25s;
+}
+.input-wrap:focus-within .input-icon{color:var(--terra);}
+
+/* password toggle */
+.pwd-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;
+  color:var(--muted2);cursor:none;
+  transition:color 0.2s;padding:0;
+}
+.pwd-toggle:hover{color:var(--terra);}
+
+/* input with no icon padding */
+.no-icon input{padding-left:16px;}
+
+/* validation states */
+.input-wrap.error input{border-color:var(--error);box-shadow:3px 3px 0 rgba(185,64,64,0.12);}
+.input-wrap.success input{border-color:var(--success);box-shadow:3px 3px 0 rgba(61,107,32,0.12);}
+.field-msg{font-size:11px;margin-top:5px;letter-spacing:0.5px;}
+.field-msg.error{color:var(--error);}
+.field-msg.success{color:var(--success);}
+
+/* password strength */
+.pwd-strength{margin-top:8px;}
+.pwd-strength-bar{
+  display:flex;gap:4px;margin-bottom:4px;
+}
+.pwd-bar-seg{
+  flex:1;height:3px;border-radius:1px;
+  background:var(--cream3);
+  transition:background 0.3s;
+}
+.pwd-bar-seg.weak{background:var(--error);}
+.pwd-bar-seg.medium{background:var(--terra);}
+.pwd-bar-seg.strong{background:var(--success);}
+.pwd-strength-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+
+/* checkbox */
+.check-row{
+  display:flex;align-items:flex-start;gap:10px;
+  margin-bottom:24px;
+  position:relative;z-index:1;
+}
+.check-row input[type=checkbox]{
+  width:16px;height:16px;
+  accent-color:var(--terra);
+  margin-top:2px;flex-shrink:0;cursor:none;
+}
+.check-row label{font-size:13px;color:var(--muted);line-height:1.5;cursor:none;}
+.check-row a{color:var(--terra);text-decoration:none;border-bottom:1px solid rgba(196,98,45,0.3);}
+
+/* submit btn */
+.btn-submit{
+  width:100%;
+  background:var(--terra);
+  color:var(--white);
+  border:none;
+  padding:15px 32px;
+  font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;
+  border-radius:2px;
+  cursor:none;
+  box-shadow:5px 5px 0 var(--ink2);
+  transition:background 0.3s,transform 0.2s,box-shadow 0.2s;
+  position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.btn-submit:hover{
+  background:var(--terra-lt);
+  transform:translate(-2px,-2px);
+  box-shadow:7px 7px 0 var(--ink2);
+}
+.btn-submit:active{transform:translate(0,0);box-shadow:3px 3px 0 var(--ink2);}
+
+/* divider */
+.or-divider{
+  display:flex;align-items:center;gap:14px;
+  margin:22px 0;
+  position:relative;z-index:1;
+}
+.or-divider::before,.or-divider::after{
+  content:'';flex:1;height:1px;background:var(--cream3);
+}
+.or-divider span{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted2);white-space:nowrap;
+}
+
+/* social btns */
+.social-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  position:relative;z-index:1;
+}
+.btn-social{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--white);
+  border:1.5px solid var(--cream3);
+  padding:11px 16px;
+  font-family:'Outfit',sans-serif;
+  font-size:12px;font-weight:600;letter-spacing:1px;
+  color:var(--ink2);
+  border-radius:2px;cursor:none;
+  transition:border-color 0.25s,background 0.25s,transform 0.2s,box-shadow 0.2s;
+}
+.btn-social:hover{
+  border-color:var(--terra);
+  background:rgba(196,98,45,0.04);
+  transform:translateY(-2px);
+  box-shadow:3px 3px 0 var(--cream3);
+}
+
+/* forgot link */
+.forgot-row{
+  display:flex;justify-content:flex-end;
+  margin-top:-8px;margin-bottom:20px;
+  position:relative;z-index:1;
+}
+.forgot-link{
+  font-size:12px;color:var(--muted);
+  text-decoration:none;letter-spacing:0.5px;
+  border-bottom:1px solid transparent;
+  transition:color 0.25s,border-color 0.25s;
+}
+.forgot-link:hover{color:var(--terra);border-color:var(--terra);}
+
+/* bottom switch text */
+.switch-text{
+  text-align:center;
+  font-size:13px;color:var(--muted);
+  margin-top:24px;
+  position:relative;z-index:1;
+}
+.switch-text a{
+  color:var(--terra);font-weight:600;
+  text-decoration:none;
+  border-bottom:1px solid rgba(196,98,45,0.3);
+  transition:border-color 0.25s;
+}
+.switch-text a:hover{border-color:var(--terra);}
+
+/* success overlay */
+.success-overlay{
+  display:none;
+  flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 0;
+  animation:fadeUp 0.5s ease;
+}
+.success-overlay.show{display:flex;}
+.success-icon{
+  width:72px;height:72px;
+  background:rgba(61,107,32,0.1);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;
+  font-size:32px;
+}
+.success-title{
+  font-family:'Playfair Display',serif;
+  font-size:28px;font-weight:700;color:var(--ink);margin-bottom:8px;
+}
+.success-title em{font-style:italic;color:var(--terra);}
+.success-msg{font-size:14px;color:var(--muted);line-height:1.7;max-width:280px;}
+.btn-go{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--forest);color:var(--cream);
+  padding:12px 28px;font-size:12px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;
+  text-decoration:none;border-radius:2px;
+  box-shadow:4px 4px 0 var(--ink2);
+  transition:background 0.3s,transform 0.2s,box-shadow 0.2s;
+  margin-top:24px;border:none;cursor:none;font-family:'Outfit',sans-serif;
+}
+.btn-go:hover{background:var(--forest-lt,#3D6B20);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink2);}
+
+/* floating label animation on input */
+.input-group input:not(:placeholder-shown) + .float-label,
+.input-group input:focus + .float-label {
+  top: -8px; font-size: 10px; color: var(--terra);
+}
+
+/* responsive */
+@media(max-width:900px){
+  .auth-visual{display:none;}
+  .auth-wrapper{grid-template-columns:1fr;}
+  .auth-form-panel{padding:48px 32px;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="auth-wrapper">
+
+  <!-- ── LEFT: Visual Panel ── -->
+  <div class="auth-visual">
+    <img class="visual-img" id="visualImg"
+      src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&auto=format&fit=crop&q=80"
+      alt="RentWise"/>
+    <div class="visual-overlay"></div>
+    <div class="visual-grid"></div>
+
+    <div class="visual-content">
+      <a href="rentwise-landing.html" class="visual-logo">Rent<span>Wise</span>.</a>
+
+      <div class="visual-headline">
+        <div class="visual-tag">
+          <span class="visual-tag-line"></span>
+          Asset Manager
+        </div>
+        <div class="visual-title" id="visualTitle">
+          Rent<br/><em>Smarter,</em><br/>Live Better
+        </div>
+        <div class="visual-desc" id="visualDesc">
+          Join thousands of owners and renters on RentWise — the smarter way to manage, rent, and track assets of every kind.
+        </div>
+      </div>
+
+      <div>
+        <div class="visual-stats">
+          <div class="v-stat">
+            <div class="v-stat-num">60+</div>
+            <div class="v-stat-label">Assets</div>
+          </div>
+          <div class="v-stat">
+            <div class="v-stat-num">6</div>
+            <div class="v-stat-label">Categories</div>
+          </div>
+          <div class="v-stat">
+            <div class="v-stat-num">500+</div>
+            <div class="v-stat-label">Renters</div>
+          </div>
+        </div>
+        <div class="visual-cats">
+          <span class="v-cat">⌂ House</span>
+          <span class="v-cat">▦ Furniture</span>
+          <span class="v-cat">⚙ Tools</span>
+          <span class="v-cat">⌁ Vehicles</span>
+          <span class="v-cat">⌘ Tech</span>
+          <span class="v-cat">◉ Electronics</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: Form Panel ── -->
+  <div class="auth-form-panel">
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="tabSignup" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <!-- ── LOGIN FORM ── -->
+    <div class="auth-section active" id="sectionLogin">
+      <div class="form-heading">Welcome<br/><em>Back</em></div>
+      <div class="form-subtext">Sign in to manage your assets and rentals.</div>
+
+      <div class="input-group">
+        <label>Email Address</label>
+        <div class="input-wrap" id="wrapLoginEmail">
+          <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+          <input type="email" id="loginEmail" placeholder="you@example.com" oninput="validateEmail('loginEmail','wrapLoginEmail')"/>
+        </div>
+        <div class="field-msg" id="msgLoginEmail"></div>
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <div class="input-wrap" id="wrapLoginPwd">
+          <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="loginPwd" placeholder="Enter your password"/>
+          <button class="pwd-toggle" type="button" onclick="togglePwd('loginPwd',this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="forgot-row">
+        <a href="#" class="forgot-link">Forgot password?</a>
+      </div>
+
+      <button class="btn-submit" onclick="handleLogin()">
+        Sign In
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <div class="or-divider"><span>or continue with</span></div>
+
+      <div class="social-row">
+        <button class="btn-social">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Google
+        </button>
+        <button class="btn-social">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Facebook
+        </button>
+      </div>
+
+      <div class="switch-text">
+        Don't have an account? <a href="#" onclick="switchTab('signup');return false;">Create one →</a>
+      </div>
+
+      <!-- Login Success -->
+      <div class="success-overlay" id="loginSuccess">
+        <div class="success-icon">✓</div>
+        <div class="success-title">Welcome <em>Back!</em></div>
+        <div class="success-msg">You've successfully signed in. Redirecting to your dashboard...</div>
+        <button class="btn-go" onclick="this.parentElement.classList.remove('show')">Go to Dashboard →</button>
+      </div>
+    </div>
+
+    <!-- ── SIGNUP FORM ── -->
+    <div class="auth-section" id="sectionSignup">
+      <div class="form-heading">Create<br/><em>Account</em></div>
+      <div class="form-subtext">Join RentWise and start managing your assets today.</div>
+
+      <!-- Role Selector -->
+      <div class="role-selector">
+        <div class="role-btn selected" onclick="selectRole(this)">
+          <span class="role-icon">⌂</span>
+          <span class="role-label">Owner</span>
+        </div>
+        <div class="role-btn" onclick="selectRole(this)">
+          <span class="role-icon">◉</span>
+          <span class="role-label">Tenant</span>
+        </div>
+        <div class="role-btn" onclick="selectRole(this)">
+          <span class="role-icon">⚙</span>
+          <span class="role-label">Manager</span>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <div class="input-group">
+          <label>First Name</label>
+          <div class="input-wrap no-icon" id="wrapFname">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="fname" placeholder="Ramesh" oninput="validateName('fname','wrapFname')"/>
+          </div>
+          <div class="field-msg" id="msgFname"></div>
+        </div>
+        <div class="input-group">
+          <label>Last Name</label>
+          <div class="input-wrap no-icon" id="wrapLname">
+            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="lname" placeholder="Kumar"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Email Address</label>
+        <div class="input-wrap" id="wrapEmail">
+          <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+          <input type="email" id="emailInput" placeholder="you@example.com" oninput="validateEmail('emailInput','wrapEmail')"/>
+        </div>
+        <div class="field-msg" id="msgEmail"></div>
+      </div>
+
+      <div class="input-group">
+        <label>Phone Number</label>
+        <div class="input-wrap" id="wrapPhone">
+          <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <input type="tel" id="phoneInput" placeholder="+91 98765 43210" oninput="validatePhone('phoneInput','wrapPhone')"/>
+        </div>
+        <div class="field-msg" id="msgPhone"></div>
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <div class="input-wrap" id="wrapPwd">
+          <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="pwdInput" placeholder="Min. 8 characters" oninput="checkPwdStrength(this.value)"/>
+          <button class="pwd-toggle" type="button" onclick="togglePwd('pwdInput',this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="pwd-strength" id="pwdStrength" style="display:none">
+          <div class="pwd-strength-bar">
+            <div class="pwd-bar-seg" id="seg1"></div>
+            <div class="pwd-bar-seg" id="seg2"></div>
+            <div class="pwd-bar-seg" id="seg3"></div>
+            <div class="pwd-bar-seg" id="seg4"></div>
+          </div>
+          <div class="pwd-strength-label" id="pwdLabel">Strength: —</div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Confirm Password</label>
+        <div class="input-wrap" id="wrapConfirm">
+          <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="confirmPwd" placeholder="Re-enter password" oninput="validateConfirm()"/>
+        </div>
+        <div class="field-msg" id="msgConfirm"></div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="agreeTerms"/>
+        <label for="agreeTerms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+      </div>
+
+      <button class="btn-submit" onclick="handleSignup()">
+        Create Account
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <div class="switch-text">
+        Already have an account? <a href="#" onclick="switchTab('login');return false;">Sign in →</a>
+      </div>
+
+      <!-- Signup Success -->
+      <div class="success-overlay" id="signupSuccess">
+        <div class="success-icon">★</div>
+        <div class="success-title">You're <em>In!</em></div>
+        <div class="success-msg">Account created successfully! Welcome to RentWise. Let's get started.</div>
+        <button class="btn-go">Go to Dashboard →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Cursor
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function a(){rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a);})();
+document.querySelectorAll('a,button,.role-btn,.v-cat,.v-stat').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.width='56px';ring.style.height='56px';ring.style.opacity='0.25';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.width='36px';ring.style.height='36px';ring.style.opacity='0.45';});
+});
+
+// Tab switching
+const images = {
+  login: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&auto=format&fit=crop&q=80',
+  signup: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&auto=format&fit=crop&q=80'
+};
+const titles = {
+  login: 'Welcome<br/><em>Back</em><br/>Again',
+  signup: 'Join<br/><em>RentWise</em><br/>Today'
+};
+const descs = {
+  login: 'Sign back in and pick up right where you left off. Your assets are waiting.',
+  signup: 'Create your account in minutes and start managing all your rental assets in one place.'
+};
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.auth-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+  document.getElementById('section'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+  // update visual
+  const img = document.getElementById('visualImg');
+  img.style.opacity='0.2';
+  setTimeout(()=>{img.src=images[tab];img.style.opacity='0.55';},300);
+  document.getElementById('visualTitle').innerHTML = titles[tab];
+  document.getElementById('visualDesc').textContent = descs[tab];
+}
+
+// Role selector
+function selectRole(el){
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Password toggle
+function togglePwd(id,btn){
+  const inp=document.getElementById(id);
+  inp.type = inp.type==='password'?'text':'password';
+  btn.style.color = inp.type==='text' ? 'var(--terra)' : 'var(--muted2)';
+}
+
+// Validation helpers
+function validateEmail(id,wrapId){
+  const val=document.getElementById(id).value;
+  const wrap=document.getElementById(wrapId);
+  const msg=document.getElementById('msg'+wrapId.replace('wrap',''));
+  const valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  if(!val){wrap.classList.remove('error','success');if(msg)msg.textContent='';return;}
+  if(valid){wrap.classList.remove('error');wrap.classList.add('success');if(msg){msg.className='field-msg success';msg.textContent='✓ Looks good!';}}
+  else{wrap.classList.remove('success');wrap.classList.add('error');if(msg){msg.className='field-msg error';msg.textContent='Enter a valid email address';}}
+}
+
+function validateName(id,wrapId){
+  const val=document.getElementById(id).value.trim();
+  const wrap=document.getElementById(wrapId);
+  if(val.length>1){wrap.classList.remove('error');wrap.classList.add('success');}
+  else if(val.length>0){wrap.classList.remove('success');wrap.classList.add('error');}
+  else{wrap.classList.remove('error','success');}
+}
+
+function validatePhone(id,wrapId){
+  const val=document.getElementById(id).value.replace(/\D/g,'');
+  const wrap=document.getElementById(wrapId);
+  const msg=document.getElementById('msgPhone');
+  if(!val){wrap.classList.remove('error','success');msg.textContent='';return;}
+  if(val.length>=10){wrap.classList.remove('error');wrap.classList.add('success');msg.className='field-msg success';msg.textContent='✓ Valid number';}
+  else{wrap.classList.remove('success');wrap.classList.add('error');msg.className='field-msg error';msg.textContent='Enter a valid phone number';}
+}
+
+function validateConfirm(){
+  const p1=document.getElementById('pwdInput').value;
+  const p2=document.getElementById('confirmPwd').value;
+  const wrap=document.getElementById('wrapConfirm');
+  const msg=document.getElementById('msgConfirm');
+  if(!p2){wrap.classList.remove('error','success');msg.textContent='';return;}
+  if(p1===p2){wrap.classList.remove('error');wrap.classList.add('success');msg.className='field-msg success';msg.textContent='✓ Passwords match';}
+  else{wrap.classList.remove('success');wrap.classList.add('error');msg.className='field-msg error';msg.textContent='Passwords do not match';}
+}
+
+// Password strength
+function checkPwdStrength(val){
+  const box=document.getElementById('pwdStrength');
+  if(!val){box.style.display='none';return;}
+  box.style.display='block';
+  const segs=[document.getElementById('seg1'),document.getElementById('seg2'),document.getElementById('seg3'),document.getElementById('seg4')];
+  segs.forEach(s=>s.className='pwd-bar-seg');
+  let score=0;
+  if(val.length>=8)score++;
+  if(/[A-Z]/.test(val))score++;
+  if(/[0-9]/.test(val))score++;
+  if(/[^A-Za-z0-9]/.test(val))score++;
+  const cls=score<=1?'weak':score<=2?'weak':score===3?'medium':'strong';
+  const lbl=score<=1?'Weak':score<=2?'Fair':score===3?'Good':'Strong';
+  for(let i=0;i<score;i++)segs[i].classList.add(cls);
+  document.getElementById('pwdLabel').textContent='Strength: '+lbl;
+  document.getElementById('pwdLabel').style.color=cls==='weak'?'var(--error)':cls==='medium'?'var(--terra)':'var(--success)';
+}
+
+// Submit handlers
+function handleLogin(){
+  const email=document.getElementById('loginEmail').value;
+  const pwd=document.getElementById('loginPwd').value;
+  if(!email||!pwd){alert('Please fill in all fields.');return;}
+  const btn=document.querySelector('#sectionLogin .btn-submit');
+  btn.textContent='Signing in...';btn.disabled=true;
+  setTimeout(()=>{
+    btn.style.display='none';
+    document.getElementById('loginSuccess').classList.add('show');
+  },1200);
+}
+
+function handleSignup(){
+  const fname=document.getElementById('fname').value;
+  const email=document.getElementById('emailInput').value;
+  const pwd=document.getElementById('pwdInput').value;
+  const confirm=document.getElementById('confirmPwd').value;
+  const agreed=document.getElementById('agreeTerms').checked;
+  if(!fname||!email||!pwd||!confirm){alert('Please fill in all required fields.');return;}
+  if(pwd!==confirm){alert('Passwords do not match.');return;}
+  if(!agreed){alert('Please agree to the Terms of Service.');return;}
+  const btn=document.querySelector('#sectionSignup .btn-submit');
+  btn.textContent='Creating account...';btn.disabled=true;
+  setTimeout(()=>{
+    btn.style.display='none';
+    document.querySelector('#sectionSignup .switch-text').style.display='none';
+    document.getElementById('signupSuccess').classList.add('show');
+  },1400);
+}
+</script>
+</body>
+</html>
